@@ -49,7 +49,7 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
-      - uses: tanmaybisen31/sdlc-gates@v0.2.0
+      - uses: tanmaybisen31/sdlc-gates@v0.2.1
         with:
           spec: ${{ matrix.spec }}
           pin-file: sdlc-gates.yaml
