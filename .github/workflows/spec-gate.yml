@@ -27,7 +27,7 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
-      - uses: tanmaybisen31/sdlc-gates@v0.1.2
+      - uses: tanmaybisen31/sdlc-gates@v0.1.4
         with:
           spec: demo-app/specs/demo-applications-spec.md
           ticket-dir: demo-app/requirements/DEMO-142
