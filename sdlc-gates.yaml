@@ -5,4 +5,4 @@ gates:
   spec:
     source: tanmaybisen31/sdlc-gates
     version: v0.1.0
-    severity-mode: warn   # pilot: everything warns. Promote per check once false alarms are gone.
+    severity-mode: enforce   # promoted: check 4 has earned its place
