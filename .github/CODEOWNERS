@@ -6,18 +6,21 @@
 # owner here is what makes "nobody approves their own work" a control rather
 # than a convention.
 #
-# POC note: one account holds every role, so the happy path needs a second
-# reviewer account. The blocking path works today.
+# Two accounts are named for every path. GitHub never counts the author's own
+# review, so with two owners the one who did not write the change must be the
+# one who approves it. With a single owner named, a pull request from that
+# owner can never be merged at all: there is nobody left who is allowed to
+# approve it. That is a deadlock, not a control.
 
 # The specification. Owned by the BA practice.
-/demo-app/specs/              @tanmaybisen31
+/demo-app/specs/              @tanmaybisen31 @deeplearningartist1-debug
 
 # What the business sent. Owned by the BA, never edited after approval.
-/demo-app/requirements/       @tanmaybisen31
+/demo-app/requirements/       @tanmaybisen31 @deeplearningartist1-debug
 
 # Which version of the checks this team runs. Changing it changes what every
 # future spec is held to, so it is reviewed like any other control.
-/sdlc-gates.yaml              @tanmaybisen31
+/sdlc-gates.yaml              @tanmaybisen31 @deeplearningartist1-debug
 
 # The pipeline itself.
-/.github/                     @tanmaybisen31
+/.github/                     @tanmaybisen31 @deeplearningartist1-debug
