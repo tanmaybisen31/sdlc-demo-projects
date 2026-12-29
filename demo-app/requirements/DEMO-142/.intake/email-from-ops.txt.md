@@ -1,0 +1,8 @@
+<!-- extracted from email-from-ops.txt by intake.py -->
+
+From: operations
+Subject: follow-up
+
+One more thing - the reminder should not fire twice if someone
+cancels and re-applies for the same gig.
+
