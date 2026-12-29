@@ -1,0 +1,23 @@
+# Who must review what.
+#
+# This mirrors the folder ownership in the design: the BA owns the spec, the
+# Tech Lead and Architect own contracts and design, developers own the code.
+# GitHub will not let an author approve their own pull request, so naming an
+# owner here is what makes "nobody approves their own work" a control rather
+# than a convention.
+#
+# POC note: one account holds every role, so the happy path needs a second
+# reviewer account. The blocking path works today.
+
+# The specification. Owned by the BA practice.
+/demo-app/specs/              @tanmaybisen31
+
+# What the business sent. Owned by the BA, never edited after approval.
+/demo-app/requirements/       @tanmaybisen31
+
+# Which version of the checks this team runs. Changing it changes what every
+# future spec is held to, so it is reviewed like any other control.
+/sdlc-gates.yaml              @tanmaybisen31
+
+# The pipeline itself.
+/.github/                     @tanmaybisen31
