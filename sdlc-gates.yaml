@@ -4,5 +4,5 @@ team: demo
 gates:
   spec:
     source: tanmaybisen31/sdlc-gates
-    version: v0.1.0
+    version: v0.1.2
     severity-mode: enforce   # promoted: check 4 has earned its place
