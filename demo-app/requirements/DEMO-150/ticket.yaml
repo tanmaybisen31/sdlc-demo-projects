@@ -1,0 +1,24 @@
+# Written by intake.py. Do not edit by hand.
+# sha256 is of the source file as the business sent it; check 8 uses
+# these to prove an approved ticket folder has not been touched since.
+ticket: "DEMO-150"
+feature: "payments"
+kind: new
+sources:
+  - path: "business-request.docx"
+    sha256: a193b17e38b296266d995fa6fb6619bb76360842d6310d716db6f74c80853d02
+    bytes: 37178
+    method: docx
+    extracted: ".intake/business-request.docx.md"
+  - path: "finance-notes.pdf"
+    sha256: 5dc4aa2582f8d08bf2f9b4124c91a811ca71cae269ee404c7d8f6d98e10df8ed
+    bytes: 1968
+    method: pdf
+    extracted: ".intake/finance-notes.pdf.md"
+  - path: "whiteboard.jpg"
+    sha256: d7a137d06aef2d085d4084893e0a196c0412350cef34f43f5ae96fec7611c61c
+    bytes: 10467
+    method: vision
+    extracted: null
+    notes:
+      - "image — read directly, not converted"

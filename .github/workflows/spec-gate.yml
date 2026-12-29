@@ -15,9 +15,31 @@ permissions:
   contents: read
 
 jobs:
+  # Every spec is gated on every change, not only the one that was edited.
+  # A spec can go stale because something else moved - a new approved tag, a
+  # new rules version - and finding that out at review time is late.
+  discover:
+    name: find the specs
+    runs-on: ubuntu-latest
+    outputs:
+      specs: ${{ steps.find.outputs.specs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: find
+        run: |
+          specs="$(find . -path '*/specs/*.md' -not -path './.git/*' \
+                    | sed 's|^\./||' | sort | jq -R . | jq -sc .)"
+          echo "specs=$specs" >> "$GITHUB_OUTPUT"
+          echo "gating: $specs"
+
   specification:
     name: specification gate
+    needs: discover
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false      # one bad spec must not hide another
+      matrix:
+        spec: ${{ fromJson(needs.discover.outputs.specs) }}
     steps:
       # fetch-depth: 0 and tags are required. Checks 3 and 8 compare against
       # the last approved version, which is a git tag, and the gate refuses
@@ -27,8 +49,8 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
-      - uses: tanmaybisen31/sdlc-gates@v0.1.0
+      - uses: tanmaybisen31/sdlc-gates@v0.2.0
         with:
-          spec: demo-app/specs/demo-applications-spec.md
-          ticket-dir: demo-app/requirements/DEMO-142
+          spec: ${{ matrix.spec }}
           pin-file: sdlc-gates.yaml
+          report-path: report-${{ strategy.job-index }}.json
