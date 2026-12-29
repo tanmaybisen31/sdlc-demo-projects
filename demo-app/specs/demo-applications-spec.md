@@ -106,7 +106,7 @@ given, if they asked to be reminded.
 
 **Acceptance criteria:**
 
-- DMO-006.1 The applicant gets a reminder.
+- DMO-006.1 Given an applicant was given a gig and asked for reminders, when the reminder window is reached, then a reminder is sent once.
 - DMO-006.2 Given an applicant did not ask for reminders, when the reminder window is reached, then nothing is sent.
 - DMO-006.3 Given a reminder was already sent for that gig, when the window is reached again, then a second reminder is not sent.
 
