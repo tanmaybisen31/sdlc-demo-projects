@@ -4,5 +4,5 @@ team: demo
 gates:
   spec:
     source: tanmaybisen31/sdlc-gates
-    version: v0.1.0
-    severity-mode: warn   # pilot: everything warns. Promote per check once false alarms are gone.
+    version: v0.3.1
+    severity-mode: enforce   # the settled severities in rules.yaml apply; check 5 warns, the rest block.

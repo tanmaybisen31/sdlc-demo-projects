@@ -5,19 +5,46 @@ name: spec gate
 
 on:
   pull_request:
-    paths:
-      - "**/specs/**"
-      - "**/requirements/**"
-      - "sdlc-gates.yaml"
+    # Deliberately NO paths filter. "specification gate" is a required status
+    # check on main, and a required check that never runs leaves the pull
+    # request waiting for a result that can never arrive. With a paths filter,
+    # a pull request touching only a README could never be merged. Discovery
+    # is cheap and the policy is already "gate every spec on every change".
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  specification:
-    name: specification gate
+  # Every spec is gated on every change, not only the one that was edited.
+  # A spec can go stale because something else moved - a new approved tag, a
+  # new rules version - and finding that out at review time is late.
+  discover:
+    name: find the specs
     runs-on: ubuntu-latest
+    outputs:
+      specs: ${{ steps.find.outputs.specs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: find
+        run: |
+          specs="$(find . -path '*/specs/*.md' -not -path './.git/*' \
+                    | sed 's|^\./||' | sort | jq -R . | jq -sc .)"
+          echo "specs=$specs" >> "$GITHUB_OUTPUT"
+          echo "gating: $specs"
+
+  # One run per spec. The job name carries the matrix value, so these check
+  # runs are called "gate (<path>)" and their names change with the specs in
+  # the repository. That is why none of them can be the required check.
+  gate:
+    name: gate
+    needs: discover
+    if: needs.discover.outputs.specs != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false      # one bad spec must not hide another
+      matrix:
+        spec: ${{ fromJson(needs.discover.outputs.specs) }}
     steps:
       # fetch-depth: 0 and tags are required. Checks 3 and 8 compare against
       # the last approved version, which is a git tag, and the gate refuses
@@ -27,8 +54,57 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
-      - uses: tanmaybisen31/sdlc-gates@v0.1.0
+      - uses: tanmaybisen31/sdlc-gates@v0.3.1
         with:
-          spec: demo-app/specs/demo-applications-spec.md
-          ticket-dir: demo-app/requirements/DEMO-142
+          spec: ${{ matrix.spec }}
           pin-file: sdlc-gates.yaml
+          report-path: report-${{ strategy.job-index }}.json
+
+  # The required status check, and the only job here with a fixed name.
+  # Branch protection matches a check by name, so the name of the job that
+  # main requires must not depend on how many specs the repository holds.
+  # It fails closed: anything other than a clean pass of every spec is a
+  # failure, including a cancelled or skipped gate.
+  result:
+    name: specification gate
+    needs: [discover, gate]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require a clean pass of every spec
+        env:
+          DISCOVER: ${{ needs.discover.result }}
+          GATE: ${{ needs.gate.result }}
+          SPECS: ${{ needs.discover.outputs.specs }}
+        run: |
+          set -uo pipefail
+          echo "discovery: $DISCOVER"
+          echo "gate:      $GATE"
+          echo "specs:     $SPECS"
+
+          if [ "$DISCOVER" != "success" ]; then
+            echo "::error title=Specification gate::spec discovery did not" \
+                 "succeed ($DISCOVER), so it is not known which specs exist." \
+                 "Treated as a failure, never as nothing to do."
+            exit 1
+          fi
+
+          case "$GATE" in
+            success)
+              echo "Every spec passed the gate." ;;
+            skipped)
+              if [ "$SPECS" = "[]" ]; then
+                echo "::notice title=Specification gate::no specs in this" \
+                     "repository, so there was nothing to gate."
+              else
+                echo "::error title=Specification gate::the gate was skipped" \
+                     "while $SPECS exist. A skipped check is recorded as not" \
+                     "having run; it never counts as a pass."
+                exit 1
+              fi ;;
+            *)
+              echo "::error title=Specification gate::at least one spec did" \
+                   "not pass ($GATE). Open the 'gate (...)' checks above for" \
+                   "the findings, or download the report artifact."
+              exit 1 ;;
+          esac
